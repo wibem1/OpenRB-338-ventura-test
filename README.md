@@ -1,6 +1,24 @@
-# OpenRB-338 – macOS 13 Ventura Intel Kompatibilitätskorrektur (`2026.1204.1105-ventura-gui-test.1`)
+# OpenRB-338 – macOS 13 Ventura Intel Kompatibilitätskorrektur (`2026.1204.1105-ventura-gui-test.2`)
 
-Eigenständige Kompatibilitätskorrektur für `pingw33n/OpenRB-338` auf Basis von Release **`v2026.1204.1105`** (Commit `40b0006df69fa5781adbf5bfe12fb424223a01d4`), getrennt vom `RB-AI-Studio`-Entwicklungsstand.
+Eigenständige Kompatibilitätskorrektur und Plugin-Erweiterung für `pingw33n/OpenRB-338` auf Basis von Release **`v2026.1204.1105`** (Commit `40b0006df69fa5781adbf5bfe12fb424223a01d4`), getrennt vom `RB-AI-Studio`-Entwicklungsstand.
+
+## Änderungen in `2026.1204.1105-ventura-gui-test.2` (ohne Änderung der Panel-Optik)
+
+1. **Song-Modus im VST3-Plugin + Laden & Speichern offizieller `.rbs`-Dateien:**
+   - Neuer Modus `Mode::Song` / `PluginMode::Song` (rückwärtskompatibel zu bestehenden Plugin-States `"latch"`, `"gate"`, `"note"`).
+   - Aktivierung über **`Options > Song Mode`** (Checkbox). Die Panel-Grafik (`bg_transport_plugin`, Layout, Größe) bleibt pixelgenau unverändert; im Song-Modus zeigt der Modus-Wahlschalter neutral nach oben (alle drei LEDs/Labels aus). Ein Klick auf Latch/Gate/Note oder Drehen des Wahlschalters wechselt zurück.
+   - Bei aktiver Host-Wiedergabe folgt der Song-Modus der DAW-Timeline (inkl. `Locate`-Chasing aller 9 Tracks) und deaktiviert den internen `.rbs`-Loop, damit REAPERs eigene Loop-/Timeline-Grenzen gelten. Im Panel-Preview-Modus bleibt `loop_on` der geladenen `.rbs`-Datei erhalten.
+   - **`File > Save`** und **`File > Save As...`** sind im Plugin freigeschaltet und speichern gültige ReBirth-`.rbs`-4.2.0-Dateien inklusive aller 9 `TRAK`-Chunks, Patterns, Controller-Werte und `song_mode`.
+
+2. **Drag & Drop & Export des gesamten Songs als Multi-Track-MIDI (`.mid`):**
+   - Neuer **SMF-Type-1**-Writer (`clip::song_smf`, 192 PPQ): Track 0 enthält Tempo-Meta-Event und 4/4-Taktart; Tracks 1–4 enthalten `303-1`, `303-2`, `808` und `909` auf MIDI-Kanälen 1–4 (passend zum Note-Modus des Plugins), inklusive Pattern-Wechseln, Mutes und 808-Switches. Bei leeren Tracks wird 1 Takt der aktuell gewählten Patterns exportiert.
+   - **Drag & Drop direkt vom bestehenden `VST3`-Logo** im Transport-Bereich (keine optische Änderung; Mauszeiger `Grab`/`Grabbing` + Tooltip) zieht die generierte `.mid`-Datei per nativem OS-Drag in die DAW.
+   - Zusätzlich steht **`File > Export Song as MIDI...`** im Menü bereit.
+
+3. **Kontinuierliche DAW-Automationsgesten (VST3 `beginEdit` / `performEdit` / `endEdit`):**
+   - Zuvor sendeten Instrument- (`editor.rs`) und Effekt-Plugins (`fx_editor.rs`) bei jedem einzelnen Frame einer Drehbewegung sofort `begin` + `set` + `end`, wodurch DAWs im Touch-Modus den Regler zwischen Frames sofort losließen.
+   - Über `Port::set_held` / `Link::set_held` (Instrument) und `FxView::held` (Effekte) wird eine komplette Mausbewegung jetzt als **eine** zusammenhängende VST3-Geste geklammert (`1× beginEdit`, `N× performEdit`, `1× endEdit` beim Loslassen oder Schließen des Editor-Fensters).
+   - **Hinweis:** Im Panel-**Preview**-Modus (Play-Taste auf dem OpenRB-338-Panel) sind Reglerbewegungen bewusst von der DAW isoliert. Für Automationsaufzeichnungen in REAPER die Plugin-Preview deaktiviert lassen und den **REAPER-Transport** (Touch/Latch/Write) verwenden.
 
 ## Zielumgebung
 
@@ -8,7 +26,7 @@ Eigenständige Kompatibilitätskorrektur für `pingw33n/OpenRB-338` auf Basis vo
 - **GPUs:** Intel HD Graphics 4000 / NVIDIA GeForce GT 650M
 - **Host / Format:** REAPER 7.86, VST3 `x86_64` (`OpenRB-338.vst3`: Instrument + 4 Effektplugins)
 
-## Identifizierte Ursachen (3 unabhängige macOS-13-/Intel-Probleme)
+## Identifizierte Ursachen (macOS 13 / Intel, unverändert aus `.1`)
 
 1. **Ladefehler in REAPER (`_AudioHardwareDestroyProcessTap`, macOS 14.2+):**
    - `orb-plugin` zog über `orb-player` und `orb-ui` das Crate `cpal 0.18.2` ins VST3-Binary, obwohl das Plugin selbst keine Audio-Geräte öffnet.
@@ -31,7 +49,7 @@ Eigenständige Kompatibilitätskorrektur für `pingw33n/OpenRB-338` auf Basis vo
 
 ## Unveränderte Bereiche
 
-- DSP-Engine (`crates/orb-engine`), Klangerzeugung, Preset-/Projektformat (`crates/rbs`, `crates/rbm`) und Panel-Layout (`crates/orb-ui` Widgets/Skins) bleiben unverändert.
+- DSP-Engine (`crates/orb-engine`), Klangerzeugung, Preset-/Projektformat (`crates/rbs`, `crates/rbm`) und Panel-Grafik (`bg_transport_plugin`, Layout, Größe) bleiben unverändert.
 - Die Standalone-App behält ihr bisheriges Verhalten (inkl. Task-328-Fallback).
 
 ## Nativer Build & Installation auf dem Intel-Mac (ohne GitHub Actions)
@@ -50,7 +68,7 @@ scripts/build-macos-intel-ventura-test.sh --fast --install
 ```
 
 Erzeugtes Installationspaket:
-`dist/x86_64-apple-darwin/OpenRB-338-Plugins-2026.1204.1105-ventura-gui-test.1-x86_64-apple-darwin.pkg`
+`dist/x86_64-apple-darwin/OpenRB-338-Plugins-2026.1204.1105-ventura-gui-test.2-x86_64-apple-darwin.pkg`
 
 ## Diagnose-Start in REAPER 7.86
 
@@ -80,3 +98,6 @@ Für gezielte Gegentests (nicht dauerhaft nötig):
 | 8 | Mehrere Plugin-Instanzen gleichzeitig | Offen (nativer REAPER-Test) |
 | 9 | REAPER-Projekte speichern und wiederherstellen | Offen (nativer REAPER-Test) |
 | 10 | Alle vier Effektplugins inkl. GUI funktionsfähig | Linux-Tests bestanden; nativer REAPER-Test offen |
+| 11 | Song-Modus (`Options > Song Mode`) + `.rbs` Laden/Speichern inkl. aller 9 Tracks | Linux-Tests bestanden; nativer REAPER-Test offen |
+| 12 | Full-Song-MIDI-Drag-and-Drop (vom `VST3`-Logo) + `File > Export Song as MIDI...` | Linux-Tests bestanden (SMF Type-1); nativer `NSDraggingSession`-Drop in REAPER offen |
+| 13 | DAW-Automationsaufzeichnung (Touch/Latch/Write) als durchgehende Geste | Linux-Tests bestanden (`1× begin`, `N× set`, `1× end`); nativer REAPER-Test offen |
