@@ -1,2 +1,3 @@
 c8c4801676f0dfc4a4778694b9f96fbc4d73979232ae036b2d2fb2311ac3fb2f  OpenRB-338-2026.1204.1105-ventura-gui-test.1-macos-intel-builder.tar.gz
 6e87f0d5ca2983747e5cff427f196bca98415bea16a4f2bb40edd6c409d83844  OpenRB-338-2026.1204.1105-ventura-gui-test.1.patch
+f6bdbd205a6686f2404c9d4942b3decec1fdb4450d7369d90be4eb958055c775  OpenRB-338-2026.1204.1105-ventura-gui-test.2-macos-intel-builder.tar.gz

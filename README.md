@@ -1,6 +1,46 @@
 # OpenRB-338 – macOS 13 Ventura Intel Kompatibilitätskorrektur (`2026.1204.1105-ventura-gui-test.2`)
 
-Eigenständige Kompatibilitätskorrektur und Plugin-Erweiterung für `pingw33n/OpenRB-338` auf Basis von Release **`v2026.1204.1105`** (Commit `40b0006df69fa5781adbf5bfe12fb424223a01d4`), getrennt vom `RB-AI-Studio`-Entwicklungsstand.
+**Stand:** 2026-12-21  
+**Aktuelle Testfassung:** `2026.1204.1105-ventura-gui-test.2` (Tag `v2026.1204.1105-ventura-gui-test.2`)  
+**Basis:** `pingw33n/OpenRB-338` Release **`v2026.1204.1105`** (Commit `40b0006df69fa5781adbf5bfe12fb424223a01d4`)  
+**Hinweis:** Eigenständige Kompatibilitätskorrektur und Plugin-Erweiterung, getrennt vom `RB-AI-Studio`-Entwicklungsstand. Es werden keine GitHub Actions verwendet.
+
+## Download & Schnellstart (macOS Intel Terminal, ohne GitHub Actions)
+
+- **Aktueller Builder (`.2`, 216 KB):** [OpenRB-338-2026.1204.1105-ventura-gui-test.2-macos-intel-builder.tar.gz](https://github.com/wibem1/OpenRB-338-ventura-test/raw/refs/tags/v2026.1204.1105-ventura-gui-test.2/OpenRB-338-2026.1204.1105-ventura-gui-test.2-macos-intel-builder.tar.gz)
+- **SHA-256:** `f6bdbd205a6686f2404c9d4942b3decec1fdb4450d7369d90be4eb958055c775` (siehe auch `SHA256SUMS.txt`)
+
+Einzelner Befehl für das **macOS-Terminal** auf dem Intel-Mac (lädt herunter, prüft SHA-256, entpackt, klont `v2026.1204.1105`, wendet den Patch an, baut und prüft das VST3-Bundle, erstellt das `.pkg` und installiert es):
+
+```bash
+curl -fsSL https://github.com/wibem1/OpenRB-338-ventura-test/raw/refs/tags/v2026.1204.1105-ventura-gui-test.2/OpenRB-338-2026.1204.1105-ventura-gui-test.2-macos-intel-builder.tar.gz -o /tmp/orb-v2.tar.gz && \
+echo "f6bdbd205a6686f2404c9d4942b3decec1fdb4450d7369d90be4eb958055c775  /tmp/orb-v2.tar.gz" | shasum -a 256 -c - && \
+mkdir -p ~/orb-ventura-build && tar -xzf /tmp/orb-v2.tar.gz -C ~/orb-ventura-build && \
+~/orb-ventura-build/OpenRB-338-2026.1204.1105-ventura-gui-test.2-macos-intel-builder/build-and-install.sh --fast
+```
+
+*(Ohne `--fast` wird mit vollem Fat-LTO gebaut; dauert auf älteren Intel-Macs deutlich länger. Mit `--no-install` wird nur gebaut und das `.pkg` erzeugt.)*
+
+### Verfügbare Testfassungen
+
+| Version / Tag | Inhalt | Datei |
+| --- | --- | --- |
+| **`v2026.1204.1105-ventura-gui-test.2`** *(aktuell)* | Alle macOS-13-Fixes aus `.1` + Song-Modus, `.rbs` Laden/Speichern, Song-MIDI Drag & Drop / Export, durchgehende VST3-Automationsgesten | `OpenRB-338-2026.1204.1105-ventura-gui-test.2-macos-intel-builder.tar.gz` |
+| `v2026.1204.1105-ventura-gui-test.1` | Erste macOS-13-Kompatibilitätsfassung (`cpal`-Entfernung, `CADisplayLink`→`NSTimer`, automatisches `wgpu`→OpenGL/`glow`-Fallback) | `OpenRB-338-2026.1204.1105-ventura-gui-test.1-macos-intel-builder.tar.gz` |
+
+## Verifizierungsstand (2026-12-21)
+
+**Auf der Linux-Devbox tatsächlich geprüft und bestanden:**
+- `cargo test --locked -p orb-plugin`: alle 26 Test-Binaries bestanden (0 Fehler), inkl. der neuen Tests für Song-Modus / `.rbs`-Roundtrip, SMF-Type-1-Export, VST3-Logo-Drag, Menüeinträge und durchgehende VST3-Automationsgesten.
+- `cargo test --locked -p orb-ui`: alle 38 Test-Binaries bestanden (0 Fehler).
+- `cargo test --locked -p orb-player --no-default-features --lib`: 41 passed, 0 failed.
+- `cargo clippy --locked --workspace --all-targets -- -D warnings`: 0 Warnungen / 0 Fehler.
+- `cargo check --locked --target x86_64-apple-darwin -p nice-plug-egui`: bestanden.
+- `cargo tree --locked -p orb-plugin -i cpal`: keine `cpal`-Abhängigkeit.
+- `git apply --check` gegen Basiscommit `40b0006df69fa5781adbf5bfe12fb424223a01d4` und SHA-256-Prüfung des Raw-Tag-Downloads: exakt übereinstimmend.
+
+**Noch offen (erfordert nativen Test auf macOS 13.7.8 Ventura Intel + REAPER 7.86):**
+- Alle Punkte der Abnahme-Checkliste unten (nativer Build/Install, Laden ohne Binärpatch, Original-GUI inkl. Skalierung & Effektplugins, Song-Modus, `.rbs`-Speichern/Wiederladen, nativer `NSDraggingSession`-Drop, DAW-Automationsaufzeichnung).
 
 ## Änderungen in `2026.1204.1105-ventura-gui-test.2` (ohne Änderung der Panel-Optik)
 
